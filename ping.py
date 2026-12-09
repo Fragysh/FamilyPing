@@ -298,8 +298,17 @@ def run_child(config: dict[str, Any], cmd_topic: str, res_topic: str) -> None:
                 return location
             except subprocess.TimeoutExpired:
                 failures.append(f"{provider} location request timed out")
-            except subprocess.CalledProcessError:
-                failures.append(f"{provider} location request failed")
+            except subprocess.CalledProcessError as exc:
+                details = (exc.stderr or exc.stdout or "").strip()
+                if details:
+                    details = " ".join(details.split())[:400]
+                    failures.append(
+                        f"{provider} location command failed (exit {exc.returncode}): {details}"
+                    )
+                else:
+                    failures.append(
+                        f"{provider} location command failed (exit {exc.returncode}; no error details)"
+                    )
             except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
                 failures.append(f"{provider} location response was invalid ({exc})")
         raise RuntimeError("; ".join(failures))
