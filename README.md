@@ -97,6 +97,27 @@ Android may still restrict network/location access in power-saving modes.
 Keep the phone online, location services enabled, and test the setup before
 relying on it.
 
+### Optional: start child mode after reboot
+
+With the child's agreement, install the separate **Termux:Boot** Android app
+from the same source as Termux, then open Termux:Boot once. Start child mode
+manually at least once so its pairing config is saved. From the FamilyPing
+directory, enable startup with:
+
+```sh
+bash enable-boot.sh
+```
+
+The script starts child mode after a reboot, once Android has unlocked the
+user profile. It does not start on every screen unlock. Keep the Termux,
+Termux:Boot, and Termux:API battery settings unrestricted. The child process
+continues to show Termux's ongoing notification and can still be stopped or
+disabled by the phone's user. To disable autostart, remove the boot script:
+
+```sh
+rm ~/.termux/boot/start-familyping
+```
+
 ## Consent and privacy
 
 Only pair devices with the child's informed, ongoing consent. The child mode
