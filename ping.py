@@ -34,6 +34,18 @@ def timestamp_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def format_local_timestamp(value: Any) -> str:
+    if not isinstance(value, str):
+        return "unknown"
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return parsed.astimezone().strftime("%Y-%m-%d %H:%M:%S %Z")
+    except ValueError:
+        return value
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Send a consent-based location ping between paired Termux devices."
@@ -523,13 +535,13 @@ def run_parent(config: dict[str, Any], cmd_topic: str, res_topic: str) -> None:
             response = json.loads(message.payload.decode("utf-8"))
             if isinstance(response, dict):
                 if response.get("type") == "offline_history":
-                    print(f"\nChild was offline since: {response.get('offline_since', 'unknown')}")
+                    print(f"\nChild was offline since: {format_local_timestamp(response.get('offline_since'))}")
                     previous = response.get("last_known_before_offline")
                     if isinstance(previous, dict):
                         print(
                             "Last known before the outage: "
                             f"{previous.get('coords', 'unknown')} "
-                            f"(recorded {previous.get('timestamp', 'unknown')})"
+                            f"(recorded {format_local_timestamp(previous.get('timestamp'))})"
                         )
                     else:
                         print("No location had been recorded before the outage.")
@@ -539,7 +551,7 @@ def run_parent(config: dict[str, Any], cmd_topic: str, res_topic: str) -> None:
                             if isinstance(sample, dict):
                                 print(
                                     f"Offline location: {sample.get('coords', 'unknown')} "
-                                    f"(recorded {sample.get('timestamp', 'unknown')}; "
+                                    f"(recorded {format_local_timestamp(sample.get('timestamp'))}; "
                                     f"{sample.get('accuracy', 'unknown')} m, "
                                     f"{sample.get('provider', 'unknown')})"
                                 )
